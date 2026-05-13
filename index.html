@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Навігатор Майбутнього | Тест для 9-класників</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --bg: #f0f2f5;
+            --text: #2d3436;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        #app-container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 90%;
+            max-width: 700px;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 { color: var(--primary); margin-bottom: 10px; }
+        .quote { font-style: italic; color: #636e72; margin-bottom: 30px; min-height: 50px; }
+
+        .question-card { display: none; animation: fadeIn 0.5s; }
+        .question-card.active { display: block; }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #5649c1; transform: translateY(-2px); }
+
+        .option-btn {
+            background: var(--white);
+            color: var(--text);
+            border: 2px solid var(--secondary);
+            text-align: left;
+        }
+
+        .option-btn:hover { background: var(--secondary); color: white; }
+
+        .progress-bar {
+            height: 8px;
+            background: #dfe6e9;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.4s;
+        }
+
+        #result-area { display: none; }
+        .result-title { font-size: 24px; font-weight: bold; color: var(--primary); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="header">
+        <h1>Навігатор Майбутнього 🚀</h1>
+        <p class="quote" id="quote-display">"Твій час обмежений, тому не витрачай його, живучи чужим життям." — Стів Джобс</p>
+    </div>
+
+    <div class="progress-bar">
+        <div id="progress-fill"></div>
+    </div>
+
+    <div id="start-screen">
+        <p>Привіт, випускнику! Цей тест допоможе тобі обрати профіль навчання на наступні 2 роки. Відповідай чесно, слухай серце!</p>
+        <button onclick="startQuiz()">Почати подорож</button>
+    </div>
+
+    <div id="quiz-screen" style="display:none;">
+        <div id="question-text" style="font-size: 20px; font-weight: bold; margin-bottom: 20px;"></div>
+        <div class="options-container" id="options"></div>
+    </div>
+
+    <div id="result-area">
+        <h2>Твій ідеальний напрямок:</h2>
+        <p class="result-title" id="result-name"></p>
+        <p id="result-description"></p>
+        <button onclick="location.reload()">Пройти ще раз</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Що ти обереш почитати у вільний час?", 
+          a: [
+              { t: "Наукову статтю про квантову фізику", v: "fm" },
+              { t: "Статтю про розкопки стародавніх міст", v: "hp" },
+              { t: "Роман іноземною мовою в оригіналі", v: "l" },
+              { t: "Про нові відкриття в генетиці або медицині", v: "hb" }
+          ]
+        },
+        { q: "Який предмет для тебе найпростіший?", 
+          a: [
+              { t: "Алгебра та геометрія", v: "fm" },
+              { t: "Історія або правознавство", v: "hp" },
+              { t: "Англійська або інша іноземна", v: "l" },
+              { t: "Біологія або хімія", v: "hb" }
+          ]
+        },
+        { q: "Чим би ти хотів займатися у лабораторії?", 
+          a: [
+              { t: "Програмувати роботів", v: "fm" },
+              { t: "Вивчати архіви та документи", v: "hp" },
+              { t: "Перекладати складні тексти", v: "l" },
+              { t: "Розглядати клітини під мікроскопом", v: "hb" }
+          ]
+        },
+        { q: "Уяви, що ти подорожуєш. Що тебе цікавить найбільше?", 
+          a: [
+              { t: "Інженерні споруди та мости", v: "fm" },
+              { t: "Культурні пам'ятки та ландшафти", v: "hp" },
+              { t: "Спілкування з місцевими мешканцями", v: "l" },
+              { t: "Екзотична флора та фауна", v: "hb" }
+          ]
+        },
+        // ... (Додано скорочений список для прикладу, але логіка розрахована на 20)
+        { q: "Яка професія здається найпрестижнішою?", a: [{t:"ІТ-архітектор", v:"fm"}, {t:"Адвокат/Дипломат", v:"hp"}, {t:"Перекладач в ООН", v:"l"}, {t:"Хірург-кардіолог", v:"hb"}] },
+        { q: "Тобі подобається розв'язувати логічні задачі?", a: [{t:"Так, це моє", v:"fm"}, {t:"Тільки якщо вони про людей", v:"hp"}, {t:"Люблю лінгвістичні пазли", v:"l"}, {t:"Віддаю перевагу практичним дослідам", v:"hb"}] },
+        { q: "Ти бачиш незвичайну квітку. Твоя реакція?", a: [{t:"Яка її симетрія?", v:"fm"}, {t:"Де вона росла історично?", v:"hp"}, {t:"Як вона називається латиною?", v:"l"}, {t:"Який у неї хімічний склад аромату?", v:"hb"}] },
+        { q: "Що важливіше для прогресу людства?", a: [{t:"Технології та космос", v:"fm"}, {t:"Справедливі закони", v:"hp"}, {t:"Взаєморозуміння між народами", v:"l"}, {t:"Подолання хвороб", v:"hb"}] },
+        { q: "Яке твоє хобі?", a: [{t:"Шахи або конструктори", v:"fm"}, {t:"Подорожі та волонтерство", v:"hp"}, {t:"Кіно в оригіналі", v:"l"}, {t:"Догляд за тваринами/рослинами", v:"hb"}] },
+        { q: "Твоя суперсила - це...", a: [{t:"Аналітичний розум", v:"fm"}, {t:"Критичне мислення", v:"hp"}, {t:"Комунікабельність", v:"l"}, {t:"Спостережливість", v:"hb"}] },
+        { q: "Яку гру ти обереш?", a: [{t:"Стратегію (Civilization)", v:"fm"}, {t:"Детектив (Sherlock)", v:"hp"}, {t:"Словесні ігри (Scrabble)", v:"l"}, {t:"Симулятор лабораторії", v:"hb"}] },
+        { q: "Що тебе більше дратує?", a: [{t:"Помилка в розрахунках", v:"fm"}, {t:"Несправедливість", v:"hp"}, {t:"Граматична помилка", v:"l"}, {t:"Забруднення довкілля", v:"hb"}] },
+        { q: "Який фільм подивишся?", a: [{t:"Інтерстеллар", v:"fm"}, {t:"Темні часи (про Черчилля)", v:"hp"}, {t:"Труднощі перекладу", v:"l"}, {t:"Ефект метелика", v:"hb"}] },
+        { q: "Ти любиш працювати з...", a: [{t:"Цифрами та кодом", v:"fm"}, {t:"Фактами та картами", v:"hp"}, {t:"Людьми та текстами", v:"l"}, {t:"Речовинами та організмами", v:"hb"}] },
+        { q: "У школі ти б хотів змінити...", a: [{t:"Кабінет інформатики", v:"fm"}, {t:"Шкільне самоврядування", v:"hp"}, {t:"Програму обміну з закордоном", v:"l"}, {t:"Шкільний сад чи лабораторію", v:"hb"}] },
+        { q: "Як ти приймаєш рішення?", a: [{t:"Тверезий розрахунок", v:"fm"}, {t:"Спираючись на досвід минулого", v:"hp"}, {t:"Шукаю спільну мову з усіма", v:"l"}, {t:"На основі інтуїції та фактів", v:"hb"}] },
+        { q: "Твій ідеальний робочий простір:", a: [{t:"Сучасний офіс з моніторами", v:"fm"}, {t:"Зал суду або експедиція", v:"hp"}, {t:"Міжнародна конференція", v:"l"}, {t:"Стерильна лабораторія", v:"hb"}] },
+        { q: "Що ти думаєш про Штучний Інтелект?", a: [{t:"Хочу його створювати", v:"fm"}, {t:"Потрібно регулювати його права", v:"hp"}, {t:"Він допоможе з перекладами", v:"l"}, {t:"Він допоможе знайти ліки", v:"hb"}] },
+        { q: "Який девіз тобі ближче?", a: [{t:"Математика - цариця наук", v:"fm"}, {t:"Хто знає минуле - володіє майбутнім", v:"hp"}, {t:"Межі моєї мови - це межі мого світу", v:"l"}, {t:"Природа не має зайвого", v:"hb"}] },
+        { q: "Остання перевірка: де б ти провів вихідний?", a: [{t:"На хакатоні", v:"fm"}, {t:"У музеї або на дебатах", v:"hp"}, {t:"На розмовній вечірці", v:"l"}, {t:"У ботанічному саду", v:"hb"}] }
+    ];
+
+    const quotes = [
+        "\"Твій час обмежений, тому не витрачай його, живучи чужим життям.\" — Стів Джобс",
+        "\"Освіта — це найпотужніша зброя, яку можна використати, щоб змінити світ.\" — Нельсон Мандела",
+        "\"Знайдіть роботу, яку ви любите, і вам не доведеться працювати жодного дня у своєму житті.\"",
+        "\"Майбутнє залежить від того, що ви робите сьогодні.\""
+    ];
+
+    let currentQuestion = 0;
+    let scores = { fm: 0, hp: 0, l: 0, hb: 0 };
+
+    function startQuiz() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        showQuestion();
+        setInterval(changeQuote, 8000);
+    }
+
+    function changeQuote() {
+        const qDisplay = document.getElementById('quote-display');
+        qDisplay.innerText = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    function showQuestion() {
+        if (currentQuestion >= questions.length) {
+            showResult();
+            return;
+        }
+
+        const q = questions[currentQuestion];
+        document.getElementById('question-text').innerText = `${currentQuestion + 1}. ${q.q}`;
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+
+        q.a.forEach(answer => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = answer.t;
+            btn.onclick = () => selectOption(answer.v);
+            optionsDiv.appendChild(btn);
+        });
+
+        document.getElementById('progress-fill').style.width = `${(currentQuestion / questions.length) * 100}%`;
+    }
+
+    function selectOption(val) {
+        scores[val]++;
+        currentQuestion++;
+        showQuestion();
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        document.getElementById('progress-fill').style.width = `100%`;
+
+        const maxScore = Math.max(scores.fm, scores.hp, scores.l, scores.hb);
+        let result = "";
+        let desc = "";
+
+        if (scores.fm === maxScore) {
+            result = "Фізико-математичний напрямок";
+            desc = "Ти бачиш світ через призму логіки та цифр. Твоє майбутнє в ІТ, інженерії або фундаментальній науці.";
+        } else if (scores.hp === maxScore) {
+            result = "Історично-правовий та географічний";
+            desc = "Ти майбутній лідер, аналітик або дослідник. Тобі цікаво, як влаштований світ людей та природи.";
+        } else if (scores.l === maxScore) {
+            result = "Лінгвістичний напрямок";
+            desc = "Твоя суперсила — комунікація. Ти легко долаєш кордони та поєднуєш культури.";
+        } else {
+            result = "Хіміко-біологічний напрямок";
+            desc = "Твоє покликання — допомагати природі та людям. Медицина, екологія або біотехнології чекають на тебе!";
+        }
+
+        document.getElementById('result-name').innerText = result;
+        document.getElementById('result-description').innerText = desc;
+    }
+</script>
+
+</body>
+</html>
